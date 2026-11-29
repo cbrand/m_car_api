@@ -1,15 +1,13 @@
 from __future__ import annotations
-from typing import Tuple
+from typing import Any, Tuple
 
 
+geod: Any
 try:
-    from pyproj import Geod
+    from pyproj import Geod  # type: ignore[import-not-found, unused-ignore]
 
     geod = Geod(ellps="WGS84")
 except ImportError:
-
-    class Geod: ...
-
     geod = None
 
 
@@ -23,7 +21,7 @@ def get_bounding_box(
 
 
 def _geod_get_bounding_box(
-    geod: Geod, lat: float, lon: float, meters: float
+    geod: Any, lat: float, lon: float, meters: float
 ) -> Tuple[float, float, float, float]:
     lon_top_left, lat_top_left, _ = geod.fwd(lon, lat, 315, meters)
     lon_bottom_right, lat_bottom_right, _ = geod.fwd(lon, lat, 135, meters)

@@ -1,14 +1,16 @@
-from uuid import UUID, uuid4
+from uuid import uuid4
 import pytest
 from m_car_api import vehicles, vehicles_meters_around_location
 
 
 @pytest.fixture
 def device_key(request: pytest.FixtureRequest) -> str:
-    device_key = request.config.cache.get("mapi/device-key", None)
+    cache = request.config.cache
+    assert cache is not None
+    device_key = cache.get("mapi/device-key", None)
     if device_key is None:
         device_key = str(uuid4())
-        request.config.cache.set("mapi/device-key", device_key)
+        cache.set("mapi/device-key", device_key)
     return device_key
 
 

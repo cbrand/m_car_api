@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 try:
-    import mujson
+    import mujson  # type: ignore[import-untyped]
 except ImportError:
-    import json as mujson
+    import json as mujson  # type: ignore[no-redef]
 import requests
 from urllib.parse import urljoin
 
@@ -69,7 +69,7 @@ class VehiclesSearchAPI(SubAPI):
         payload = mujson.loads(self.raw_json_response())
         result = parse_vehicles_payload(payload)
         if result.result != "OK":
-            raise ValueError(result.message)
+            raise ValueError(result.response_text)
         return result.data
 
 

@@ -1,10 +1,13 @@
 from __future__ import annotations
 
-import mujson
+import mujson  # type: ignore[import-untyped]
 from datetime import datetime
 from typing import Any, Generic, Literal, NamedTuple, TypeVar
 from pydantic import BaseModel, Field
-from pydantic_computed import computed, Computed
+from pydantic_computed import (  # type: ignore[import-untyped]
+    computed,
+    Computed,
+)
 
 
 def parse_vehicles_payload(payload: Any) -> VehiclesAPIReturn:
@@ -86,23 +89,23 @@ class VehicleQuery(NamedTuple):
 
 
 class RentalPrice(BaseModel):
-    price: str
-    unit: str
+    price: str | None = None
+    unit: str | None = None
     discounted: bool = False
-    description: str = ""
+    description: str | None = ""
     discount_source: str | None = None
 
 
 class ParkingPrice(BaseModel):
-    price: str
-    unit: str
+    price: str | None = None
+    unit: str | None = None
     discounted: bool = False
 
 
 class UnlockFee(BaseModel):
-    price: str
-    unit: str
-    discounted: bool
+    price: str | None = None
+    unit: str | None = None
+    discounted: bool = False
 
 
 class Destination(BaseModel):
@@ -111,31 +114,33 @@ class Destination(BaseModel):
 
 class DestinationWithPrice(Destination):
     city_id: str = Field(alias="idCity")
-    price: str = Field(alias="Price")
-    price_discounted: str | None = Field(alias="Price_discounted")
+    price: str | None = Field(default=None, alias="Price")
+    price_discounted: str | None = Field(default=None, alias="Price_discounted")
 
 
 class CityToCityOptions(BaseModel):
     origin_city: str = Field(alias="OriginCity")
     destinations_raw: list[DestinationWithPrice] | None = Field(
-        alias="Destinations", exclude=True
+        default=None, alias="Destinations", exclude=True
     )
 
     destinations: Computed[list[DestinationWithPrice]]
 
     @computed("destinations")
+    @staticmethod
     def compute_destinations(
         destinations_raw: list[DestinationWithPrice] | None, **kwargs: Any
     ) -> list[DestinationWithPrice]:
         return destinations_raw or []
 
     not_possible_destinations_raw: list[Destination] | None = Field(
-        alias="NotPossibleDestinations", exclude=True
+        default=None, alias="NotPossibleDestinations", exclude=True
     )
 
     not_possible_destinations: Computed[list[Destination]]
 
     @computed("not_possible_destinations")
+    @staticmethod
     def compute_not_possible_destinations(
         not_possible_destinations_raw: list[Destination] | None, **kwargs: Any
     ) -> list[Destination]:
@@ -146,36 +151,47 @@ class Vehicle(BaseModel):
     id: int = Field(alias="idVehicle")
     city_id: str = Field(alias="idCity")
     license_plate: str = Field(alias="LicensePlate")
-    type: str = Field(alias="VehicleType")
-    color: str = Field(alias="VehicleColor")
+    type: str | None = Field(default=None, alias="VehicleType")
+    color: str | None = Field(default=None, alias="VehicleColor")
     size: Literal["S", "M", "L", "X", "P"] = Field(alias="VehicleSize")
     electric: bool = Field(alias="isElectric")
     latitude: float = Field(alias="Latitude")
     longitude: float = Field(alias="Longitude")
-    distance_from_user_position: float = Field(alias="DistanceFromUserPosition")
-    distance_from_middle_position: float = Field(alias="DistanceFromMiddlePosition")
-    status: str = Field(alias="idVehicleStatus")
-    gsm_coverage: int = Field(alias="GSMCoverage")
-    satellite_number: int = Field(alias="SatelliteNumber")
-
-    rental_price_row_1: str = Field(alias="RentalPrice_row1", exclude=True)
-    rental_price_row_1_unit: str = Field(alias="RentalPrice_row1unit", exclude=True)
-    rental_price_discounted: str | None = Field(
-        alias="RentalPrice_discounted", exclude=True
+    distance_from_user_position: float | None = Field(
+        default=None, alias="DistanceFromUserPosition"
     )
-    rental_price_row_2: str = Field(alias="RentalPrice_row2", exclude=True)
+    distance_from_middle_position: float | None = Field(
+        default=None, alias="DistanceFromMiddlePosition"
+    )
+    status: str = Field(alias="idVehicleStatus")
+    gsm_coverage: int | None = Field(default=None, alias="GSMCoverage")
+    satellite_number: int | None = Field(default=None, alias="SatelliteNumber")
+
+    rental_price_row_1: str | None = Field(
+        default=None, alias="RentalPrice_row1", exclude=True
+    )
+    rental_price_row_1_unit: str | None = Field(
+        default=None, alias="RentalPrice_row1unit", exclude=True
+    )
+    rental_price_discounted: str | None = Field(
+        default=None, alias="RentalPrice_discounted", exclude=True
+    )
+    rental_price_row_2: str | None = Field(
+        default=None, alias="RentalPrice_row2", exclude=True
+    )
     rental_price_discount_source: str | None = Field(
-        alias="RentalPrice_discountSource", exclude=True
+        default=None, alias="RentalPrice_discountSource", exclude=True
     )
 
     rental_price: Computed[RentalPrice]
 
     @computed("rental_price")
+    @staticmethod
     def compute_rental_price(
-        rental_price_row_1: str,
-        rental_price_row_1_unit: str,
+        rental_price_row_1: str | None,
+        rental_price_row_1_unit: str | None,
         rental_price_discounted: str | None,
-        rental_price_row_2: str,
+        rental_price_row_2: str | None,
         rental_price_discount_source: str | None,
         **kwargs: Any,
     ) -> RentalPrice:
@@ -187,18 +203,23 @@ class Vehicle(BaseModel):
             discount_source=rental_price_discount_source,
         )
 
-    parking_price_item: str = Field(alias="ParkingPrice", exclude=True)
-    parking_price_discounted: bool | str | None = Field(
-        alias="ParkingPrice_discounted", exclude=True
+    parking_price_item: str | None = Field(
+        default=None, alias="ParkingPrice", exclude=True
     )
-    parking_price_unit: str = Field(alias="ParkingPrice_unit", exclude=True)
+    parking_price_discounted: bool | str | None = Field(
+        default=None, alias="ParkingPrice_discounted", exclude=True
+    )
+    parking_price_unit: str | None = Field(
+        default=None, alias="ParkingPrice_unit", exclude=True
+    )
 
     parking_price: Computed[ParkingPrice]
 
     @computed("parking_price")
+    @staticmethod
     def compute_parking_price(
-        parking_price_item: str,
-        parking_price_unit: str,
+        parking_price_item: str | None,
+        parking_price_unit: str | None,
         parking_price_discounted: bool | str | None,
         **kwargs: Any,
     ) -> ParkingPrice:
@@ -208,18 +229,21 @@ class Vehicle(BaseModel):
             discounted=bool(parking_price_discounted),
         )
 
-    unlock_fee_item: str = Field(alias="UnlockFee", exclude=True)
+    unlock_fee_item: str | None = Field(default=None, alias="UnlockFee", exclude=True)
     unlock_fee_discounted: str | None = Field(
-        alias="UnlockFee_discounted", exclude=True
+        default=None, alias="UnlockFee_discounted", exclude=True
     )
-    unlock_fee_unit: str = Field(alias="UnlockFee_unit", exclude=True)
+    unlock_fee_unit: str | None = Field(
+        default=None, alias="UnlockFee_unit", exclude=True
+    )
 
     unlock_fee: Computed[UnlockFee]
 
     @computed("unlock_fee")
+    @staticmethod
     def compute_unlock_fee(
-        unlock_fee_item: str,
-        unlock_fee_unit: str,
+        unlock_fee_item: str | None,
+        unlock_fee_unit: str | None,
         unlock_fee_discounted: str | None,
         **kwargs: Any,
     ) -> UnlockFee:
@@ -229,74 +253,88 @@ class Vehicle(BaseModel):
             discounted=bool(unlock_fee_discounted),
         )
 
-    fuel_percent: str = Field(alias="FuelPct")
-    fuel_level_icon: int = Field(alias="FuelLevelIcon")
-    remaining_range: str = Field(alias="RemainingRange")
-    ev_plugged: bool = Field(alias="EVPlugged")
-    fvd_price: str = Field(alias="FVDPrice")
-    url_vehicle_image: str = Field(alias="URLVehicleImage")
-    rookie_delay_txt: str = Field(alias="RookieDelayTxt")
-    number_days_rookies_delay: int = Field(alias="nDaysRookieDelay")
-    premium_restricted_txt: str = Field(alias="PremiumRestrictedTxt")
+    fuel_percent: str | None = Field(default=None, alias="FuelPct")
+    fuel_level_icon: int | None = Field(default=None, alias="FuelLevelIcon")
+    remaining_range: str | None = Field(default=None, alias="RemainingRange")
+    ev_plugged: bool | None = Field(default=None, alias="EVPlugged")
+    fvd_price: str | None = Field(default=None, alias="FVDPrice")
+    url_vehicle_image: str | None = Field(default=None, alias="URLVehicleImage")
+    rookie_delay_txt: str | None = Field(default=None, alias="RookieDelayTxt")
+    number_days_rookies_delay: int | None = Field(
+        default=None, alias="nDaysRookieDelay"
+    )
+    premium_restricted_txt: str | None = Field(
+        default=None, alias="PremiumRestrictedTxt"
+    )
     city_to_city_options_string: str | None = Field(
-        alias="CityToCityOptions", exclude=True
+        default=None, alias="CityToCityOptions", exclude=True
     )
 
     city_to_city_options: Computed[CityToCityOptions | None]
 
     @computed("city_to_city_options")
+    @staticmethod
     def compute_city_to_city_options(
-        city_to_city_options_string: str, **kwargs: Any
+        city_to_city_options_string: str | None, **kwargs: Any
     ) -> CityToCityOptions | None:
-        if city_to_city_options_string is None:
+        if not city_to_city_options_string:
             return None
         payload = mujson.loads(city_to_city_options_string)
         return CityToCityOptions.parse_obj(payload)
 
     json_vehicle_damages_input: str | None = Field(
-        alias="JSONVehicleDamages", exclude=True
+        default=None, alias="JSONVehicleDamages", exclude=True
     )
 
     json_vehicle_damages: Computed[list[dict[str, Any]]]
 
     @computed("json_vehicle_damages")
+    @staticmethod
     def compute_json_vehicle_damages(
         json_vehicle_damages_input: str | None, **kwargs: Any
     ) -> list[dict[str, Any]]:
-        if json_vehicle_damages_input is None:
+        if not json_vehicle_damages_input:
             return []
         else:
             return mujson.loads(json_vehicle_damages_input)
 
-    json_vehicle_banner: str | None = Field(alias="JSONVehicleBanner")
+    json_vehicle_banner: str | None = Field(default=None, alias="JSONVehicleBanner")
 
 
 class VehicleResponse(BaseModel):
     result: str = Field(alias="Result")
-    response_text: str | None = Field(alias="ResponseText")
-    id_vehicle_booked: str | None = Field(alias="idVehicleBooked")
-    id_ride: str | None = Field(alias="idRide")
-    id_vehicle_in_ride: str | None = Field(alias="idVehicleInRide")
-    nearest_id_city: str | None = Field(alias="NearestIdCity")
-    live_payment: bool = Field(alias="LivePayment")
-    top_up_required: bool = Field(alias="TopUpRequired")
-    user_app_version: str | float = Field(alias="userAppVersion")
-    n_filter_elements: int = Field(alias="nFilterElements")
-    user_in_ops_mode: bool = Field(alias="UserInOpsMode")
-    special_airport_rate: str | None = Field(alias="SpecialAirportRate")
-    special_airport_rate_e: str | None = Field(alias="SpecialAirportRate_E")
-    special_airport_rate_2: str | None = Field(alias="SpecialAirportRate_2")
-    special_airport_rate_e_2: str | None = Field(alias="SpecialAirportRate_E_2")
-    uses_ppc: bool = Field(alias="UsesPPC")
-    current_subscription: str | None = Field(alias="CurrentSubscription")
-    json_city_areas: str = Field(alias="JSONCityAreas")
-    city_areas_timestamp: datetime = Field(alias="CityAreasTimestamp")
-    additional_info: str = Field(alias="AdditionalInfo")
+    response_text: str | None = Field(default=None, alias="ResponseText")
+    id_vehicle_booked: str | None = Field(default=None, alias="idVehicleBooked")
+    id_ride: str | None = Field(default=None, alias="idRide")
+    id_vehicle_in_ride: str | None = Field(default=None, alias="idVehicleInRide")
+    nearest_id_city: str | None = Field(default=None, alias="NearestIdCity")
+    live_payment: bool | None = Field(default=None, alias="LivePayment")
+    top_up_required: bool | None = Field(default=None, alias="TopUpRequired")
+    user_app_version: str | float | None = Field(default=None, alias="userAppVersion")
+    n_filter_elements: int | None = Field(default=None, alias="nFilterElements")
+    user_in_ops_mode: bool | None = Field(default=None, alias="UserInOpsMode")
+    special_airport_rate: str | None = Field(default=None, alias="SpecialAirportRate")
+    special_airport_rate_e: str | None = Field(
+        default=None, alias="SpecialAirportRate_E"
+    )
+    special_airport_rate_2: str | None = Field(
+        default=None, alias="SpecialAirportRate_2"
+    )
+    special_airport_rate_e_2: str | None = Field(
+        default=None, alias="SpecialAirportRate_E_2"
+    )
+    uses_ppc: bool | None = Field(default=None, alias="UsesPPC")
+    current_subscription: str | None = Field(default=None, alias="CurrentSubscription")
+    json_city_areas: str | None = Field(default=None, alias="JSONCityAreas")
+    city_areas_timestamp: datetime | None = Field(
+        default=None, alias="CityAreasTimestamp"
+    )
+    additional_info: str | None = Field(default=None, alias="AdditionalInfo")
 
 
 class VehicleReturn(BaseModel):
-    response: VehicleResponse = Field(alias="response")
-    vehicles: list[Vehicle] = Field(alias="vehicles")
+    response: VehicleResponse | None = Field(default=None, alias="response")
+    vehicles: list[Vehicle] = Field(default_factory=list, alias="vehicles")
 
 
 APIData = TypeVar("APIData")
@@ -304,7 +342,7 @@ APIData = TypeVar("APIData")
 
 class APIReturn(BaseModel, Generic[APIData]):
     result: str = Field(alias="Result")
-    response_text: str | None = Field(alias="ResponseText")
+    response_text: str | None = Field(default=None, alias="ResponseText")
     data: APIData = Field(alias="Data")
 
 

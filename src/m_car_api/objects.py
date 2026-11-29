@@ -1,8 +1,10 @@
 # flake8: noqa: F401
 
+from typing import TYPE_CHECKING
+
 from pydantic.version import VERSION
 
-if VERSION.startswith("1."):
+if not TYPE_CHECKING and VERSION.startswith("1."):
     from m_car_api.objects_pydantic_1 import (
         DeviceInfo,
         Vehicle,
