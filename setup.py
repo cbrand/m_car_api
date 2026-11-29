@@ -26,7 +26,7 @@ def get_package_dir() -> Dict[str, str]:
     return {"": "src"}
 
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 requirements = ["requests", "mujson", "pydantic"]
 pydantic_1 = ["pydantic>=1,<2", "pydantic_computed"]
 pydantic_2 = ["pydantic>=2,<3"]
@@ -37,6 +37,7 @@ test_requirements = [
     "faker>=18,<19",
     "flake8>=5.0.4,<6",
     "mypy>=0.961",
+    "types-requests",
     "pre-commit>=3,<4",
     "pytest-cases>=3.1.1,<4",
     "pytest-html",
